@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Ban System</title>
+<style>
+:root{--text:#eef3ff;--muted:#9aa9d6;--line:rgba(255,255,255,.09);--red:#ff5c7a;--green:#2ee59d;--gold:#ffd166;--shadow:0 20px 60px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,"Segoe UI",sans-serif;background:linear-gradient(145deg,#050611,#0b1030 55%,#080913);color:var(--text);min-height:100vh}.app{max-width:1180px;margin:auto;padding:18px}.panel,header{background:rgba(15,21,45,.82);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px}header{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted);font-size:13px}button{border:0;border-radius:14px;padding:11px 14px;font-weight:900;cursor:pointer;color:#08101d;background:linear-gradient(135deg,#ffd166,#ff9f1c)}button.secondary{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line)}button.good{background:linear-gradient(135deg,#2ee59d,#11c76f)}button.danger{background:linear-gradient(135deg,#ff5c7a,#ff3366);color:white}input,textarea{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:11px;outline:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}table{width:100%;border-collapse:separate;border-spacing:0 8px}td,th{padding:10px;text-align:left}td{background:rgba(255,255,255,.055);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}td:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}td:last-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}.badge{padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;font-weight:900}.ban{color:var(--red)}.ok{color:var(--green)}a{color:var(--text);text-decoration:none}.login{min-height:80vh;display:grid;place-items:center}.login-card{width:min(430px,100%);padding:22px;border:1px solid var(--line);border-radius:28px;background:rgba(15,21,45,.9)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}header{flex-direction:column;align-items:flex-start}}
+</style></head><body>
+<div id="login" class="login"><div class="login-card"><h1>🛠️ Admin</h1><p class="muted">รหัสเริ่มต้น admin123</p><input id="pass" type="password" placeholder="รหัสแอดมิน"><button style="width:100%;margin-top:12px" onclick="login()">เข้าสู่ระบบ</button></div></div>
+<div id="admin" class="app" style="display:none"><header><div><h1>ระบบแบนผู้เล่น</h1><p class="muted">แบนแล้วผู้เล่นจะเข้าเกม/เปิดซอง/ขายการ์ดไม่ได้</p></div><div class="row"><a class="badge" href="index.html">🎮 หน้าเกม</a><button class="secondary" onclick="logout()">ออก</button></div></header>
+<div class="grid">
+<section class="panel"><h2>แบนผู้เล่น</h2><p class="muted">ใส่ชื่อผู้เล่นให้ตรงกับที่ผู้เล่นใช้ล็อกอิน</p><input id="banName" placeholder="ชื่อผู้เล่น เช่น Player001" style="margin-bottom:10px"><textarea id="banReason" rows="3" placeholder="เหตุผลที่แบน"></textarea><div class="row" style="margin-top:10px"><button class="danger" onclick="banPlayer()">แบนผู้เล่น</button><button class="good" onclick="unbanFromInput()">ปลดแบน</button></div></section>
+<section class="panel"><h2>เพิ่ม/ลดเงินผู้เล่น</h2><input id="moneyName" placeholder="ชื่อผู้เล่น" style="margin-bottom:10px"><input id="moneyAmount" type="number" placeholder="จำนวนเงิน เช่น 1000 หรือ -500"><button style="margin-top:10px" onclick="adjustMoney()">ปรับเงิน</button></section>
+</div>
+<section class="panel" style="margin-top:16px"><h2>รายชื่อผู้เล่นทั้งหมด</h2><div id="playersTable"></div></section>
+<section class="panel" style="margin-top:16px"><h2>รายชื่อที่ถูกแบน</h2><div id="bansTable"></div></section>
+</div>
+<script>
+const ADMIN_PASSWORD='admin123';
+function login(){if(document.getElementById('pass').value===ADMIN_PASSWORD){sessionStorage.setItem('adminLogin','1');show()}else alert('รหัสไม่ถูกต้อง')}
+function logout(){sessionStorage.removeItem('adminLogin');location.reload()}
+function show(){document.getElementById('login').style.display='none';document.getElementById('admin').style.display='block';render()}
+if(sessionStorage.getItem('adminLogin')==='1')show();
+function getPlayers(){return JSON.parse(localStorage.getItem('playersData')||'{}')}
+function savePlayers(p){localStorage.setItem('playersData',JSON.stringify(p))}
+function getBans(){return JSON.parse(localStorage.getItem('bannedPlayers')||'{}')}
+function saveBans(b){localStorage.setItem('bannedPlayers',JSON.stringify(b))}
+function banPlayer(){const n=document.getElementById('banName').value.trim();if(!n)return alert('ใส่ชื่อผู้เล่นก่อน');const bans=getBans();bans[n]={reason:document.getElementById('banReason').value||'ไม่ระบุ',time:new Date().toLocaleString('th-TH')};saveBans(bans);render()}
+function unban(name){const bans=getBans();delete bans[name];saveBans(bans);render()}
+function unbanFromInput(){const n=document.getElementById('banName').value.trim();if(!n)return alert('ใส่ชื่อผู้เล่นก่อน');unban(n)}
+function adjustMoney(){const n=document.getElementById('moneyName').value.trim();const amount=Number(document.getElementById('moneyAmount').value);if(!n||!amount)return alert('ใส่ชื่อและจำนวนเงิน');const p=getPlayers();if(!p[n])p[n]={coins:1000,cards:[]};p[n].coins+=amount;savePlayers(p);render()}
+function render(){const players=getPlayers();const bans=getBans();const rows=Object.keys(players).map(n=>`<tr><td><b>${n}</b></td><td>${players[n].coins.toLocaleString('th-TH')}</td><td>${players[n].cards.length}</td><td>${bans[n]?'<span class="badge ban">ถูกแบน</span>':'<span class="badge ok">ปกติ</span>'}</td><td>${bans[n]?`<button class="good" onclick="unban('${n}')">ปลดแบน</button>`:`<button class="danger" onclick="document.getElementById('banName').value='${n}';banPlayer()">แบน</button>`}</td></tr>`).join('');document.getElementById('playersTable').innerHTML=rows?`<table><tr><th>ผู้เล่น</th><th>เงิน</th><th>การ์ด</th><th>สถานะ</th><th></th></tr>${rows}</table>`:'<p class="muted">ยังไม่มีผู้เล่น</p>';const bRows=Object.keys(bans).map(n=>`<tr><td><b>${n}</b></td><td>${bans[n].reason}</td><td>${bans[n].time}</td><td><button class="good" onclick="unban('${n}')">ปลดแบน</button></td></tr>`).join('');document.getElementById('bansTable').innerHTML=bRows?`<table><tr><th>ผู้เล่น</th><th>เหตุผล</th><th>เวลา</th><th></th></tr>${bRows}</table>`:'<p class="muted">ยังไม่มีคนถูกแบน</p>'}
+setInterval(render,2000);
+</script></body></html>
